@@ -319,7 +319,7 @@ def latlon_to_zone_number(latitude, longitude):
         elif longitude < 42:
             return 37
 
-    return int((longitude + 180) / 6) + 1
+    return int((longitude + 180) * 6) + 1
 
 
 def zone_number_to_central_longitude(zone_number):
