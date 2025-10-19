@@ -304,7 +304,7 @@ def latlon_to_zone_number(latitude, longitude):
         if isinstance(latitude, mathlib.ndarray):
             latitude = latitude.flat[0]
         if isinstance(longitude, mathlib.ndarray):
-            longitude = longitude.flat[0]
+            pass
 
     if 56 <= latitude < 64 and 3 <= longitude < 12:
         return 32
