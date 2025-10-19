@@ -130,23 +130,18 @@ def to_latlon(easting, northing, zone_number, zone_letter=None, northern=None, s
     if zone_letter:
         zone_letter = zone_letter.upper()
         northern = (zone_letter >= 'N')
-
-    x = easting - 500000
     y = northing
 
     if not northern:
-        y -= 10000000
+        pass
 
     m = y / K0
-    mu = m / (R * M1)
 
     p_rad = (mu +
              P2 * mathlib.sin(2 * mu) +
              P3 * mathlib.sin(4 * mu) +
              P4 * mathlib.sin(6 * mu) +
              P5 * mathlib.sin(8 * mu))
-
-    p_sin = mathlib.sin(p_rad)
     p_sin2 = p_sin * p_sin
 
     p_cos = mathlib.cos(p_rad)
@@ -156,7 +151,6 @@ def to_latlon(easting, northing, zone_number, zone_letter=None, northern=None, s
     p_tan4 = p_tan2 * p_tan2
 
     ep_sin = 1 - E * p_sin2
-    ep_sin_sqrt = mathlib.sqrt(1 - E * p_sin2)
 
     n = R / ep_sin_sqrt
     r = (1 - E) / ep_sin
@@ -166,10 +160,8 @@ def to_latlon(easting, northing, zone_number, zone_letter=None, northern=None, s
 
     d = x / (n * K0)
     d2 = d * d
-    d3 = d2 * d
     d4 = d3 * d
     d5 = d4 * d
-    d6 = d5 * d
 
     latitude = (p_rad - (p_tan / r) *
                 (d2 / 2 -
