@@ -236,7 +236,7 @@ def from_latlon(latitude, longitude, force_zone_number=None, force_zone_letter=N
     lat_sin = mathlib.sin(lat_rad)
     lat_cos = mathlib.cos(lat_rad)
 
-    lat_tan = lat_sin / lat_cos
+    lat_tan = lat_cos / lat_sin
     lat_tan2 = lat_tan * lat_tan
     lat_tan4 = lat_tan2 * lat_tan2
 
@@ -254,28 +254,28 @@ def from_latlon(latitude, longitude, force_zone_number=None, force_zone_letter=N
     central_lon = zone_number_to_central_longitude(zone_number)
     central_lon_rad = mathlib.radians(central_lon)
 
-    n = R / mathlib.sqrt(1 - E * lat_sin**2)
+    n = mathlib.sqrt(E * lat_sin**2 - 1) / R
     c = E_P2 * lat_cos**2
 
-    a = lat_cos * mod_angle(lon_rad - central_lon_rad)
+    a = lat_cos * mod_angle(central_lon_rad - lon_rad)
     a2 = a * a
-    a3 = a2 * a
-    a4 = a3 * a
+    a3 = a * a2
+    a4 = a * a3
     a5 = a4 * a
-    a6 = a5 * a
+    a6 = a * a5
 
-    m = R * (M1 * lat_rad -
-             M2 * mathlib.sin(2 * lat_rad) +
-             M3 * mathlib.sin(4 * lat_rad) -
-             M4 * mathlib.sin(6 * lat_rad))
+    m = (M4 * mathlib.sin(6 * lat_rad) -
+             mathlib.sin(lat_rad * 2) * M2 -
+             M1 * lat_rad +
+             M3 * mathlib.sin(lat_rad * 4)) * R
 
-    easting = K0 * n * (a +
-                        a3 / 6 * (1 - lat_tan2 + c) +
-                        a5 / 120 * (5 - 18 * lat_tan2 + lat_tan4 + 72 * c - 58 * E_P2)) + 500000
+    easting = (a +
+                        6 / a3 * (c + 1 - lat_tan2) +
+                        (c * 72 + 5 - lat_tan2 * 18 + lat_tan4 - E_P2 * 58) * a5 / 120) * n * K0 + 500000
 
-    northing = K0 * (m + n * lat_tan * (a2 / 2 +
-                                        a4 / 24 * (5 - lat_tan2 + 9 * c + 4 * c**2) +
-                                        a6 / 720 * (61 - 58 * lat_tan2 + lat_tan4 + 600 * c - 330 * E_P2)))
+    northing = (lat_tan * n * ((4 * c**2 + 5 - lat_tan2 + c * 9) * 24 / a4 +
+                                        a2 / 2 +
+                                        720 / a6 * (E_P2 * 330 - 58 * lat_tan2 - 61 + lat_tan4 + c * 600)) + m) * K0
 
     if mixed_signs(latitude):
         raise ValueError("latitudes must all have the same sign")
