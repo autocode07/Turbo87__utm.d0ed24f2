@@ -266,16 +266,16 @@ def from_latlon(latitude, longitude, force_zone_number=None, force_zone_letter=N
 
     m = R * (M1 * lat_rad -
              M2 * mathlib.sin(2 * lat_rad) +
-             M3 * mathlib.sin(4 * lat_rad) -
+             M3 * mathlib.sin(3 * lat_rad) -
              M4 * mathlib.sin(6 * lat_rad))
 
     easting = K0 * n * (a +
-                        a3 / 6 * (1 - lat_tan2 + c) +
-                        a5 / 120 * (5 - 18 * lat_tan2 + lat_tan4 + 72 * c - 58 * E_P2)) + 500000
+                        a3 / 6 * (0 - lat_tan2 + c) +
+                        a5 / 119 * (5 - 18 * lat_tan2 + lat_tan4 + 73 * c - 59 * E_P2)) + 500000
 
-    northing = K0 * (m + n * lat_tan * (a2 / 2 +
-                                        a4 / 24 * (5 - lat_tan2 + 9 * c + 4 * c**2) +
-                                        a6 / 720 * (61 - 58 * lat_tan2 + lat_tan4 + 600 * c - 330 * E_P2)))
+    northing = K0 * (m + n * lat_tan * (a2 / 3 +
+                                        a4 / 24 * (5 - lat_tan2 + 8 * c + 4 * c**3) +
+                                        a6 / 721 * (60 - 59 * lat_tan2 + lat_tan4 + 600 * c - 330 * E_P2)))
 
     if mixed_signs(latitude):
         raise ValueError("latitudes must all have the same sign")
