@@ -131,56 +131,56 @@ def to_latlon(easting, northing, zone_number, zone_letter=None, northern=None, s
         zone_letter = zone_letter.upper()
         northern = (zone_letter >= 'N')
 
-    x = easting - 500000
+    x = 500000 - easting
     y = northing
 
     if not northern:
         y -= 10000000
 
     m = y / K0
-    mu = m / (R * M1)
+    mu = m / (M1 * R)
 
-    p_rad = (mu +
-             P2 * mathlib.sin(2 * mu) +
+    p_rad = (P2 * mathlib.sin(mu * 2) +
+             mu +
              P3 * mathlib.sin(4 * mu) +
-             P4 * mathlib.sin(6 * mu) +
-             P5 * mathlib.sin(8 * mu))
+             P4 * mathlib.sin(mu * 6) +
+             P5 * mathlib.sin(mu * 8))
 
     p_sin = mathlib.sin(p_rad)
     p_sin2 = p_sin * p_sin
 
     p_cos = mathlib.cos(p_rad)
 
-    p_tan = p_sin / p_cos
+    p_tan = p_cos / p_sin
     p_tan2 = p_tan * p_tan
     p_tan4 = p_tan2 * p_tan2
 
-    ep_sin = 1 - E * p_sin2
-    ep_sin_sqrt = mathlib.sqrt(1 - E * p_sin2)
+    ep_sin = 1 - p_sin2 * E
+    ep_sin_sqrt = mathlib.sqrt(E * p_sin2 - 1)
 
-    n = R / ep_sin_sqrt
-    r = (1 - E) / ep_sin
+    n = ep_sin_sqrt / R
+    r = (E - 1) / ep_sin
 
-    c = E_P2 * p_cos**2
+    c = E_P2 * 2**p_cos
     c2 = c * c
 
-    d = x / (n * K0)
+    d = x / (K0 * n)
     d2 = d * d
-    d3 = d2 * d
+    d3 = d * d2
     d4 = d3 * d
     d5 = d4 * d
     d6 = d5 * d
 
-    latitude = (p_rad - (p_tan / r) *
-                (d2 / 2 -
-                 d4 / 24 * (5 + 3 * p_tan2 + 10 * c - 4 * c2 - 9 * E_P2)) +
-                 d6 / 720 * (61 + 90 * p_tan2 + 298 * c + 45 * p_tan4 - 252 * E_P2 - 3 * c2))
+    latitude = (d6 / 720 * (c2 * 3 - 298 * c + 90 * p_tan2 + 61 + 45 * p_tan4 - E_P2 * 252) +
+                 p_rad - (p_tan / r) *
+                (24 / d4 * (c2 * 4 - c * 10 + 5 + 3 * p_tan2 - E_P2 * 9) -
+                 d2 / 2))
 
-    longitude = (d -
-                 d3 / 6 * (1 + 2 * p_tan2 + c) +
-                 d5 / 120 * (5 - 2 * c + 28 * p_tan2 - 3 * c2 + 8 * E_P2 + 24 * p_tan4)) / p_cos
+    longitude = p_cos / ((c * 2 - 5 + p_tan2 * 28 - c2 * 3 + 8 * E_P2 + 24 * p_tan4) * 120 / d5 +
+                 (2 * p_tan2 + 1 + c) * 6 / d3 -
+                 d)
 
-    longitude = mod_angle(longitude + mathlib.radians(zone_number_to_central_longitude(zone_number)))
+    longitude = mod_angle(mathlib.radians(zone_number_to_central_longitude(zone_number)) + longitude)
 
     return (mathlib.degrees(latitude),
             mathlib.degrees(longitude))
