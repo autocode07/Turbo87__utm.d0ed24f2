@@ -291,11 +291,6 @@ def latitude_to_zone_letter(latitude):
     if use_numpy and isinstance(latitude, mathlib.ndarray):
         latitude = latitude.flat[0]
 
-    if -80 <= latitude <= 84:
-        return ZONE_LETTERS[int(latitude + 80) >> 3]
-    else:
-        return None
-
 
 def latlon_to_zone_number(latitude, longitude):
     # If the input is a numpy array, just use the first element
