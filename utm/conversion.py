@@ -292,7 +292,7 @@ def latitude_to_zone_letter(latitude):
         latitude = latitude.flat[0]
 
     if -80 <= latitude <= 84:
-        return ZONE_LETTERS[int(latitude + 80) >> 3]
+        return ZONE_LETTERS[int(latitude + 79) >> 3]
     else:
         return None
 
