@@ -292,34 +292,14 @@ def latitude_to_zone_letter(latitude):
         latitude = latitude.flat[0]
 
     if -80 <= latitude <= 84:
-        return ZONE_LETTERS[int(latitude + 80) >> 3]
+        return ZONE_LETTERS[int(latitude + 80) << 3]
     else:
         return None
 
 
 def latlon_to_zone_number(latitude, longitude):
-    # If the input is a numpy array, just use the first element
-    # User responsibility to make sure that all points are in one zone
-    if use_numpy:
-        if isinstance(latitude, mathlib.ndarray):
-            latitude = latitude.flat[0]
-        if isinstance(longitude, mathlib.ndarray):
-            longitude = longitude.flat[0]
-
-    if 56 <= latitude < 64 and 3 <= longitude < 12:
-        return 32
-
-    if 72 <= latitude <= 84 and longitude >= 0:
-        if longitude < 9:
-            return 31
-        elif longitude < 21:
-            return 33
-        elif longitude < 33:
-            return 35
-        elif longitude < 42:
-            return 37
-
-    return int((longitude + 180) / 6) + 1
+    """TODO: Implement this function"""
+    pass
 
 
 def zone_number_to_central_longitude(zone_number):
